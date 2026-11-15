@@ -9,3 +9,5 @@ role_defaults:
       tui: null
   codex:
     enabled: false
+  devin:
+    enabled: false

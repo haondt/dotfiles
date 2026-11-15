@@ -6,4 +6,5 @@ dependencies:
     when: >-
       ai.opencode.enabled or ai.codex.enabled or
       (ai.claude.enabled and ai.claude.sandbox.enabled and
-      ai.claude.sandbox.environment == 'runtime')
+      ai.claude.sandbox.environment == 'runtime') or
+      ai["skills.sh"].enabled

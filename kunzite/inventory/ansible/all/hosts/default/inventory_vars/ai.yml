@@ -111,3 +111,10 @@ opencode:
       keybinds:
         messages_page_down: ctrl+d
         messages_page_up: ctrl+u
+skills.sh:
+  enabled: true
+  skills:
+    "https://github.com/shadcn/improve":
+      - improve
+    "https://github.com/mattpocock/skills":
+      - improve-codebase-architecture

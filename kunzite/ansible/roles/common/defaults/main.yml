@@ -16,6 +16,9 @@ common_role_defaults:
       enabled: false
     codex:
       enabled: false
+    skills.sh:
+      enabled: false
+      skills: []
   gaming:
     enabled: false
     obs:
