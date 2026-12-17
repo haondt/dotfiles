@@ -95,7 +95,8 @@ vim.api.nvim_create_autocmd('VimEnter', {
 vim.filetype.add({
     extension = {
         csproj = "csproj",
-        pcss = "css"
+        pcss = "css",
+        slnx = "solution"
     }
 })
 vim.lsp.inlay_hint.enable(true)
