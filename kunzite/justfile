@@ -72,3 +72,23 @@ configure target="default" +components="": ansible_inventory
         -e target_hosts={{target}} \
         -e components={{replace_regex(components, '\s+', ',')}} \
         -v
+
+[script]
+version:
+    cat /etc/os-release | grep -Po "^VERSION=.*$" | cat
+
+[script]
+upgrade:
+    sudo dnf upgrade --refresh
+    needs-restarting -r
+
+[script]
+dist_upgrade:
+    sudo dnf upgrade --refresh
+    sudo dnf system-upgrade download --releasever=45
+    sudo dnf offline reboot
+    sudo reboot
+
+[script]
+dist_upgrade_cancel:
+    sudo dnf offline clean
