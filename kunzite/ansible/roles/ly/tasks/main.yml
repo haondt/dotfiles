@@ -3,6 +3,60 @@
     path: /usr/bin/ly
   register: ly_bin
 
+- name: Set up ly SELinux module
+  become: true
+  block:
+    - name: Install SELinux module build tools
+      dnf:
+        name:
+          - checkpolicy
+          - policycoreutils
+        state: present
+
+    - name: Copy ly SELinux module source
+      copy:
+        src: ly-local.te
+        dest: /usr/local/share/selinux/
+        mode: '0644'
+      register: ly_selinux_source
+
+    - name: List installed SELinux modules
+      command: semodule -l
+      register: selinux_modules
+      changed_when: false
+
+    - name: Build and install ly SELinux module
+      when: ly_selinux_source.changed or 'ly-local' not in selinux_modules.stdout_lines
+      block:
+        - name: Compile ly SELinux module
+          command: checkmodule -M -m -o ly-local.mod ly-local.te
+          args:
+            chdir: /usr/local/share/selinux
+        - name: Package ly SELinux module
+          command: semodule_package -o ly-local.pp -m ly-local.mod
+          args:
+            chdir: /usr/local/share/selinux
+        - name: Install ly SELinux module
+          command: semodule -i ly-local.pp
+          args:
+            chdir: /usr/local/share/selinux
+
+    # ly runs as xdm_t, which can't write to /etc/ly
+    - name: Create ly state directory
+      file:
+        path: /var/lib/ly
+        state: directory
+        mode: '0755'
+    - name: Set SELinux file context for ly state
+      community.general.sefcontext:
+        target: '/var/lib/ly(/.*)?'
+        setype: xdm_var_lib_t
+        state: present
+    - name: Apply SELinux file context to ly state
+      command: restorecon -Rv /var/lib/ly
+      register: restorecon_state
+      changed_when: restorecon_state.stdout != ""
+
 - name: Build, install and configure ly
   when: base.force or not ly_bin.stat.exists
   become: true
@@ -52,8 +106,8 @@
 - name: Configure ly
   become: true
   template:
-    src: config.ini.j2
-    dest: /etc/ly/config.ini
+    src: config.lua.j2
+    dest: /etc/ly/config.lua
 - name: Configure ly startup
   become: true
   template:

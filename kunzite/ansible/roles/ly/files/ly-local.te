@@ -1,0 +1,22 @@
+
+module ly-local 1.2;
+
+require {
+	type getty_t;
+	type xdm_t;
+	type xdm_exec_t;
+	type user_tty_device_t;
+	class file { getattr open read execute };
+	class chr_file { getattr setattr };
+	class process transition;
+}
+
+#============= xdm_t ==============
+# ly changes the owner of its tty after the PAM session has relabelled it
+allow xdm_t user_tty_device_t:chr_file { getattr setattr };
+
+#============= getty_t ==============
+# ly@.service starts ly through agetty: let agetty exec it, and run it as xdm_t
+allow getty_t xdm_exec_t:file { getattr open read execute };
+allow getty_t xdm_t:process transition;
+type_transition getty_t xdm_exec_t:process xdm_t;
