@@ -1,0 +1,4 @@
+- name: Set up OrcaSlicer
+  when: threed_printing.orcaslicer.enabled
+  include_role:
+    name: orcaslicer

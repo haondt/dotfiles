@@ -21,6 +21,8 @@
       when: dev_tools.enabled | bool
     - role: gaming
       when: gaming.enabled | bool
+    - role: 3d-printing
+      when: threed_printing.enabled | bool
     - role: ai
       when: ai.enabled | bool
     - role: syncthing

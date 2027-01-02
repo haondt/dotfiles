@@ -24,6 +24,8 @@
       when: "'ai' in components_list and ai.enabled | bool"
     - role: gaming
       when: "'gaming' in components_list and gaming.enabled | bool"
+    - role: 3d-printing
+      when: "'3d-printing' in components_list and threed_printing.enabled | bool"
     - role: tmux
       when: "'tmux' in components_list and tmux.enabled | bool"
     - role: syncthing
@@ -38,6 +40,8 @@
       when: "'sysctl' in components_list and sysctl.enabled | bool"
 
     # Things that don't get called in the default "install all" playbook because they are included as dependencies
+    - role: orcaslicer
+      when: "'orcaslicer' in components_list"
     - role: k9s
       when: "'k9s' in components_list"
     - role: linkerd

@@ -1,0 +1,5 @@
+- name: Install OrcaSlicer
+  become: true
+  community.general.flatpak:
+    name: com.orcaslicer.OrcaSlicer
+    state: present

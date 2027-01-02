@@ -23,6 +23,10 @@ common_role_defaults:
     enabled: false
     obs:
       enabled: false
+  threed_printing:
+    enabled: false
+    orcaslicer:
+      enabled: true
   neovim:
     enabled: false
   zsh:
@@ -75,6 +79,7 @@ common_role_defaults:
   sysctl:
     enabled: true
   k9s: {}
+  orcaslicer: {}
   linkerd: {}
   nodejs: {}
   go: {}
