@@ -1,0 +1,42 @@
+---
+- name: Set role defaults
+  set_fact:
+    zig: "{{ role_defaults | combine(zig, recursive=True) }}"
+
+- name: Check if Zig is already installed
+  ansible.builtin.stat:
+    path: "/usr/local/zig-{{ zig.version }}/zig"
+  register: zig_bin
+
+- name: Install Zig
+  when: not zig_bin.stat.exists or base.force | bool
+  block:
+    - name: Remove existing Zig installation (force)
+      ansible.builtin.file:
+        path: "/usr/local/zig-{{ zig.version }}"
+        state: absent
+      when: base.force | bool
+      become: true
+
+    - name: Create Zig directory
+      become: true
+      ansible.builtin.file:
+        path: "/usr/local/zig-{{ zig.version }}"
+        state: directory
+        mode: "0755"
+
+    - name: Download and extract Zig
+      become: true
+      ansible.builtin.unarchive:
+        src: "https://ziglang.org/download/{{ zig.version }}/zig-x86_64-linux-{{ zig.version }}.tar.xz"
+        dest: "/usr/local/zig-{{ zig.version }}"
+        extra_opts:
+          - --strip-components=1
+        remote_src: true
+
+- name: Link Zig into PATH
+  become: true
+  ansible.builtin.file:
+    src: "/usr/local/zig-{{ zig.version }}/zig"
+    dest: "/usr/local/bin/zig"
+    state: link

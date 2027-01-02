@@ -78,6 +78,7 @@ common_role_defaults:
   linkerd: {}
   nodejs: {}
   go: {}
+  zig: {}
   python: {}
   dotnet: {}
   docker: {}

@@ -1,23 +1,44 @@
+---
 - name: Set role defaults
   set_fact:
     k9s: "{{ role_defaults | combine(k9s, recursive=True) }}"
 
-- name: Check if k9s is installed
-  stat:
-    path: "{{ ansible_facts['user_dir'] }}/.local/bin/k9s"
+- name: Check if k9s is already installed
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['user_dir'] }}/.local/k9s-{{ k9s.version }}/k9s"
   register: k9s_bin
 
-- name: Install and configure k9s
-  when: base.force or not k9s_bin.stat.exists
+- name: Install k9s
+  when: not k9s_bin.stat.exists or base.force | bool
   block:
+    - name: Remove existing k9s installation (force)
+      ansible.builtin.file:
+        path: "{{ ansible_facts['user_dir'] }}/.local/k9s-{{ k9s.version }}"
+        state: absent
+      when: base.force | bool
+
+    - name: Create k9s directory
+      ansible.builtin.file:
+        path: "{{ ansible_facts['user_dir'] }}/.local/k9s-{{ k9s.version }}"
+        state: directory
+        mode: "0755"
+
     - name: Download and extract k9s
       ansible.builtin.unarchive:
         src: "https://github.com/derailed/k9s/releases/download/{{ k9s.version }}/k9s_Linux_amd64.tar.gz"
-        dest: "{{ ansible_facts['user_dir'] }}/.local/bin/"
+        dest: "{{ ansible_facts['user_dir'] }}/.local/k9s-{{ k9s.version }}"
         include:
           - k9s
-        remote_src: true
         mode: "0755"
+        remote_src: true
+
     - name: Configure k9s
       include_role:
         name: k9s-configure
+
+- name: Link k9s into PATH
+  ansible.builtin.file:
+    src: "{{ ansible_facts['user_dir'] }}/.local/k9s-{{ k9s.version }}/k9s"
+    dest: "{{ ansible_facts['user_dir'] }}/.local/bin/k9s"
+    state: link
+    force: true

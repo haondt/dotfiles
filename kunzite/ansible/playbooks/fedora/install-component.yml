@@ -44,6 +44,8 @@
       when: "'linkerd' in components_list"
     - role: go
       when: "'go' in components_list"
+    - role: zig
+      when: "'zig' in components_list"
     - role: dotnet
       when: "'dotnet' in components_list"
     - role: python

@@ -5,25 +5,42 @@
 
 - name: Check if Go is already installed
   ansible.builtin.stat:
-    path: /usr/local/go
-  register: go_installed
+    path: "/usr/local/go-{{ go.version }}/bin/go"
+  register: go_bin
 
 - name: Install Go
-  when: not go_installed.stat.exists or base.force | bool
+  when: not go_bin.stat.exists or base.force | bool
   block:
     - name: Remove existing Go installation (force)
       ansible.builtin.file:
-        path: /usr/local/go
+        path: "/usr/local/go-{{ go.version }}"
         state: absent
       when: base.force | bool
       become: true
+
+    - name: Create Go directory
+      become: true
+      ansible.builtin.file:
+        path: "/usr/local/go-{{ go.version }}"
+        state: directory
+        mode: "0755"
 
     - name: Download and extract Go
       become: true
       ansible.builtin.unarchive:
         src: "https://go.dev/dl/go{{ go.version }}.linux-amd64.tar.gz"
-        dest: /usr/local/
-        include:
-          - go
-        remote_src: true
+        dest: "/usr/local/go-{{ go.version }}"
+        extra_opts:
+          - --strip-components=1
         mode: "0755"
+        remote_src: true
+
+- name: Link Go into PATH
+  become: true
+  ansible.builtin.file:
+    src: "/usr/local/go-{{ go.version }}/bin/{{ item }}"
+    dest: "/usr/local/bin/{{ item }}"
+    state: link
+  loop:
+    - go
+    - gofmt

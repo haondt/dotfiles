@@ -13,15 +13,17 @@
           - kernel-devel
           - pam-devel
           - libxcb-devel
-          - zig
         state: present
+    - name: Install Zig
+      include_role:
+        name: zig
     - name: Clone ly repo
       git:
         repo: https://codeberg.org/fairyglade/ly.git
         dest: /usr/local/src/ly
         update: yes
     - name: Build and install ly
-      command: zig build installexe -Dinit_system=systemd
+      command: /usr/local/bin/zig build installexe -Dinit_system=systemd
       args:
         chdir: /usr/local/src/ly
 
